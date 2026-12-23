@@ -8,11 +8,13 @@
   <!-- Non va nei motori di ricerca: è uno strumento interno del centro. -->
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#0F3B32">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1513" media="(prefers-color-scheme: dark)">
 
   <!-- iPhone: "Aggiungi a Home" la apre a schermo intero con la sua icona -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- L'orologio resta bianco: con il tema chiaro Glifo gli mette sotto una striscia verde (IPhoneClockStrip). -->
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glifo">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,7 +22,10 @@
 
   <title>Glifo</title>
   <link rel="manifest" href="manifest.json">
-  <style>html,body{background:#0F3B32;margin:0}</style>
+  <style>
+    html,body{background:#FFFFFF;margin:0}
+    @media (prefers-color-scheme: dark){html,body{background:#0F1513}}
+  </style>
 </head>
 <body>
   <script>
