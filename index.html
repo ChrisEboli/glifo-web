@@ -25,9 +25,67 @@
   <style>
     html,body{background:#FFFFFF;margin:0}
     @media (prefers-color-scheme: dark){html,body{background:#0F1513}}
+    /* Messaggio al posto della schermata bianca, quando Glifo non riesce a partire (vedi sotto). */
+    #avvio{display:none;position:fixed;inset:0;z-index:10;overflow:auto;box-sizing:border-box;
+      padding:max(32px,env(safe-area-inset-top)) 24px 32px;background:#FFFFFF;color:#14201B;
+      font:17px/1.45 -apple-system,system-ui,sans-serif}
+    #avvio h1{font-size:24px;line-height:1.2;margin:0 0 12px}
+    #avvio p,#avvio ol{margin:0 0 12px}
+    #avvio li{margin-bottom:6px}
+    #avvio .nota{color:#5C6B65;font-size:15px}
+    #avvio button{margin-top:8px;padding:14px 22px;border:0;border-radius:14px;background:#0B7A5B;color:#FFFFFF;font:600 17px -apple-system,system-ui,sans-serif}
+    #avvio [data-caso]{display:none}
+    #avvio.nowasm [data-caso=nowasm],#avvio.lento [data-caso=lento]{display:block}
+    @media (prefers-color-scheme: dark){#avvio{background:#0F1513;color:#E8EEEA}#avvio .nota{color:#9AA8A1}}
   </style>
 </head>
 <body>
+  <!-- Se Glifo non parte, qui si dice perché e cosa fare, invece di lasciare lo schermo bianco. -->
+  <noscript>
+    <div style="padding:32px 24px;font:17px/1.45 -apple-system,system-ui,sans-serif">
+      <h1 style="font-size:24px">Glifo ha bisogno di JavaScript</h1>
+      <p>Su iPhone: Impostazioni › App › Safari › Avanzate › accendi <b>JavaScript</b>. Poi riapri Glifo.</p>
+    </div>
+  </noscript>
+  <div id="avvio" role="alert">
+    <div data-caso="nowasm">
+      <h1>Safari blocca Glifo su questo iPhone</h1>
+      <p>Di solito succede perché è accesa la <b>Modalità di isolamento</b>, che spegne una funzione di Safari di cui Glifo ha bisogno.</p>
+      <p>Per tenerla accesa e usare Glifo lo stesso:</p>
+      <ol>
+        <li>In Safari, con Glifo aperto, tocca il pulsante a sinistra dell'indirizzo (aA o ≡).</li>
+        <li>Tocca <b>Impostazioni sito web</b>.</li>
+        <li>Spegni <b>Modalità di isolamento</b>: vale solo per Glifo.</li>
+      </ol>
+      <p class="nota">Se la Modalità di isolamento è spenta, controlla in Impostazioni › App › Safari › Avanzate › Funzioni sperimentali che WebAssembly non sia disattivato.</p>
+      <button type="button" onclick="location.reload()">Riprova</button>
+    </div>
+    <div data-caso="lento">
+      <h1>Glifo non si è aperto</h1>
+      <p>Tocca Riprova. Con una connessione lenta la prima apertura può richiedere un minuto.</p>
+      <p class="nota">Se resta così: Impostazioni › App › Safari › Avanzate › Dati dei siti web, cerca «github», scorri a sinistra ed elimina. Poi riapri Glifo (bisognerà accedere di nuovo).</p>
+      <button type="button" onclick="location.reload()">Riprova</button>
+    </div>
+  </div>
+  <script>
+    // Glifo parte solo se Safari ha WebAssembly (lo usa per disegnare lo schermo). Senza, per
+    // esempio con la Modalità di isolamento di iPhone, resterebbe tutto bianco senza spiegazioni.
+    (function () {
+      var box = document.getElementById('avvio');
+      var started = false;
+      window.glifoProblema = function (caso) {
+        if (started) return;
+        box.className = caso;
+        box.style.display = 'block';
+      };
+      var timer = setTimeout(function () { window.glifoProblema('lento'); }, 25000);
+      window.addEventListener('flutter-first-frame', function () {
+        started = true;
+        clearTimeout(timer);
+        box.style.display = 'none';
+      });
+    })();
+  </script>
   <script>
     // iPhone, app aperta dalla schermata Home: a volte all'avvio Safari dà a Glifo una misura
     // dello schermo sbagliata e i tocchi non arrivano finché non si gira il telefono (che fa
